@@ -1,8 +1,9 @@
 import random
+import copy
 
-used_list = []
+used_list = [] #used in the flood function
 
-def find_first_empty(board):
+def find_first_empty(board): #finds the index of the first non-mine element
     side = len(board)
     for y in range(side):
         try:
@@ -12,7 +13,7 @@ def find_first_empty(board):
         else:
             return (y, x)
 
-def check_board(board, mines):
+def check_board(board, mines): #checks whether the board does not contain closed areas
     empty = (len(board) ** 2) - mines
     first = find_first_empty(board)
 
@@ -22,7 +23,7 @@ def check_board(board, mines):
     else:
         return 0
 
-def flood(board, y, x):
+def flood(board, y, x): #used in the check_board function
     side = len(board)
     if((y,x) in used_list or board[y][x] == 1):
         return 0
@@ -33,7 +34,7 @@ def flood(board, y, x):
                 if y + i >= 0 and y + i < side and x + j >= 0 and x + j < side:
                     flood(board, y+i, x+j)
 
-def generate(side, bombs):
+def generate(side, bombs): #generates a board with the side of the given lenght and a given number of bombs
     correct = 0
     if(bombs >= side **2):
         print("Error: Too much bombs")
@@ -59,7 +60,7 @@ def generate(side, bombs):
             correct = 1
     return board
 
-def print_board(board):
+def print_board(board): #used to print the board in a nice looking format
     for i in range(len(board)):
         row = str(board[i])
         row = row.replace(',', '')
@@ -68,7 +69,7 @@ def print_board(board):
         row = row.replace("'", '')
         print(row)
 
-def count_mines(board, row, column):
+def count_mines(board, row, column): #used to count the mines around the square with row, column coordinates, begining at 0
     side = len(board)
     count = 0
     if board[row][column] == 1:
@@ -81,29 +82,18 @@ def count_mines(board, row, column):
                         count = count + 1
         return count
 
-def turn_into_pretty(board):
-    side = len(board)
-    new_board = [ el for el in board ]
+
+def turn_into_pretty(board): # turns the board into nice looking board, with squares as the mines, and numbers representing
+    side = len(board)        # the number of mines in close distance
+    new_board = copy.deepcopy(board)
     for row in range(side):
         for column in range(side):
             new_board[row][column] = count_mines(board, row, column)
     return new_board
 
 
-side = 8
-board = generate(side, (side**2)//4)
-print_board(board)
-
-
-rowp = 3
-colp = 4
-for i in range(-1, 2):
-    for j in range(-1, 2):
-        if(rowp + i >= 0 and rowp + i < side and colp + i >= 0 and colp + i < side):
-            if board[rowp + i][colp + j] == 1:
-                print(rowp + i, colp + j)
-print(' ')
-board = turn_into_pretty(board)
-print_board(board)
-
-#somehow still doesnt work
+#uncomment the following to test the generation
+# side = 12
+# board = generate(side, (side ** 2)//4)
+# board = turn_into_pretty(board)
+# print_board(board)
